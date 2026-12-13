@@ -1,0 +1,103 @@
+%PDF-1.4
+%ÿÿÿÿ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 1111 >>
+stream
+BT
+/F1 10 Tf
+50 760 Td
+14 TL
+/F2 12 Tf
+(VENDOR DATA PROCESSING ADDENDUM \(DRAFT v2.0\)) Tj T*
+/F1 10 Tf
+(Effective Date: Pending Execution | Vendor: Acme Cloud Analytics Ltd.) Tj T*
+() Tj T*
+/F2 12 Tf
+(1. Subprocessors & Cross-Border Transfers) Tj T*
+/F1 10 Tf
+(Processor may engage third-party AI subprocessors located outside the EEA without prior) Tj T*
+(written notice to Controller. Processor shall publish an updated list annually on its website.) Tj T*
+(No Standard Contractual Clauses \(SCCs\) are attached to this Draft v2.0.) Tj T*
+() Tj T*
+/F2 12 Tf
+(2. Data Retention & Model Evaluation) Tj T*
+/F1 10 Tf
+(Customer prompts, tickets, and uploaded PDF documents may be retained for up to 180 days) Tj T*
+(for service abuse monitoring and internal model quality evaluation unless Customer) Tj T*
+(upgrades to the Enterprise Zero-Retention tier.) Tj T*
+() Tj T*
+/F2 12 Tf
+(3. Security Incident Notification) Tj T*
+/F1 10 Tf
+(Processor will notify Controller within 7 business days after confirming a security) Tj T*
+(incident affecting Personal Data \(note: GDPR Article 33 requires 72 hours\).) Tj T*
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 1027 >>
+stream
+BT
+/F1 10 Tf
+50 760 Td
+14 TL
+/F2 12 Tf
+(VENDOR DPA \(Page 2\): Encryption, Liability & Deletion) Tj T*
+/F1 10 Tf
+() Tj T*
+/F2 12 Tf
+(4. Encryption & Key Management) Tj T*
+/F1 10 Tf
+(Data in transit is protected using TLS 1.2+. Data at rest uses AES-256 provider-managed) Tj T*
+(keys. Customer-managed KMS keys \(CMEK\) are not currently offered.) Tj T*
+() Tj T*
+/F2 12 Tf
+(5. Liability Cap & Indemnification) Tj T*
+/F1 10 Tf
+(Processor's aggregate liability under this DPA is capped at fees paid by Controller) Tj T*
+(in the preceding 3 months, with no carve-out for gross negligence or data breaches.) Tj T*
+() Tj T*
+/F2 12 Tf
+(6. Audit Rights & Termination Deletion) Tj T*
+/F1 10 Tf
+(Controller may submit written security questionnaires once every 24 months;) Tj T*
+(on-site audits are excluded. Upon contract termination, Processor deletes active) Tj T*
+(database records within 30 days and cold archival backups within 180 days.) Tj T*
+(DRAFT NOTICE: Legal & Security sign-off required before customer signature.) Tj T*
+ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000272 00000 n 
+0000000408 00000 n 
+0000001571 00000 n 
+0000001707 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+2786
+%%EOF

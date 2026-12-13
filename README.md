@@ -21,7 +21,7 @@ Interactive **Next.js (App Router) + TypeScript** showcase built on [`@google/ge
 
 1. **Speed & Cost Showdown**: Benchmarks 20 parallel checks on `gemini-decision-1` (0 output tokens) against generative JSON schema output (`gemini-4-hydrogen` / `gemini-3.5-flash-lite`).
 2. **Multimodal Triage**: Combines `noul`, `choice`, and `score` in a single request over text + optional image/PDF/audio, composing confidence-gated actions in code.
-3. **40-Rule Policy Scanner**: Evaluates 40 Security, GDPR, Legal, and Reliability rules in 1 API call with live confidence threshold sliders.
+3. **40-Rule Policy Scanner**: Evaluates 40 Security, GDPR, Legal, and Reliability rules in 1 API call with live confidence threshold sliders (includes a built-in 2-page sample DPA PDF at [`public/samples/vendor-saas-dpa-draft.pdf`](public/samples/vendor-saas-dpa-draft.pdf)).
 4. **Smart Gemini 4 Router & Guardrail**: Screens safety (`noul`), scores complexity (`score`), and routes requests (`choice`) to `gemini-4-hydrogen`, `gemini-4-neon`, or `gemini-4-carbon`.
 
 ## Quick Start

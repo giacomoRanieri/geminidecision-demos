@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileCheck2, Play, Upload } from "lucide-react";
+import { FileCheck2, Play, Sparkles, Upload } from "lucide-react";
 import { TRIAGE_PRESETS } from "@/lib/presets";
 import { useLocale } from "@/lib/i18n";
 
@@ -44,6 +44,24 @@ export function MultimodalTriage() {
       if (typeof reader.result === "string") setMediaDataUrl(reader.result);
     };
     reader.readAsDataURL(file);
+  }
+
+  async function loadSamplePdf() {
+    setError(null);
+    try {
+      const res = await fetch("/samples/vendor-saas-dpa-draft.pdf");
+      if (!res.ok) throw new Error("Failed to load sample PDF");
+      const buf = await res.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let binary = "";
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      setMediaDataUrl(`data:application/pdf;base64,${btoa(binary)}`);
+      setMediaName("vendor-saas-dpa-draft.pdf");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
   }
 
   async function runTriage() {
@@ -108,6 +126,14 @@ export function MultimodalTriage() {
               className="hidden"
             />
           </label>
+          <button
+            type="button"
+            onClick={loadSamplePdf}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-500/20"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            {t("Load sample PDF", "Carica PDF di esempio")}
+          </button>
           {mediaName && (
             <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-1 text-xs text-emerald-300">
               <FileCheck2 className="h-3.5 w-3.5" />

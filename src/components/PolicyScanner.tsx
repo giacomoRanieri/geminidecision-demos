@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Play, ShieldAlert, Upload } from "lucide-react";
+import { Download, Play, ShieldAlert, Sparkles, Upload } from "lucide-react";
 import { SAMPLE_COMPLIANCE_DOCS } from "@/lib/presets";
 import { useLocale } from "@/lib/i18n";
 
@@ -39,6 +39,24 @@ export function PolicyScanner() {
       }
     };
     reader.readAsDataURL(file);
+  }
+
+  async function loadSamplePdf() {
+    setError(null);
+    try {
+      const res = await fetch("/samples/vendor-saas-dpa-draft.pdf");
+      if (!res.ok) throw new Error("Failed to load sample PDF");
+      const buf = await res.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let binary = "";
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      setPdfBase64(btoa(binary));
+      setPdfName("vendor-saas-dpa-draft.pdf");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
   }
 
   async function runScan() {
@@ -110,6 +128,22 @@ export function PolicyScanner() {
               className="hidden"
             />
           </label>
+          <button
+            type="button"
+            onClick={loadSamplePdf}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-500/20"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            {t("Load sample PDF (DPA)", "Carica PDF di esempio (DPA)")}
+          </button>
+          <a
+            href="/samples/vendor-saas-dpa-draft.pdf"
+            download="vendor-saas-dpa-draft.pdf"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-300 hover:text-white"
+          >
+            <Download className="h-3.5 w-3.5" />
+            {t("Download PDF", "Scarica PDF")}
+          </a>
           {pdfName && (
             <span className="text-xs text-emerald-300">
               {t("Attached:", "Allegato:")} {pdfName}{" "}
