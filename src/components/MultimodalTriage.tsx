@@ -1,0 +1,244 @@
+"use client";
+
+import { useState } from "react";
+import { FileCheck2, Play, Upload } from "lucide-react";
+import { TRIAGE_PRESETS } from "@/lib/presets";
+
+interface TriageResult {
+  latencyMs: number;
+  resolvedAction: string;
+  usage: { inputTokens: number; outputTokens: number; costUsd: number };
+  answers: {
+    is_defect?: { type: "noul"; noul?: number; confidence?: number };
+    next_action?: {
+      type: "choice";
+      choice?: string;
+      probabilities?: Record<string, number>;
+      confidence?: number;
+    };
+    churn_risk?: {
+      type: "score";
+      score?: number;
+      legend?: Record<string, string>;
+      probabilities?: Record<string, number>;
+      confidence?: number;
+    };
+  };
+}
+
+export function MultimodalTriage() {
+  const [text, setText] = useState(TRIAGE_PRESETS[0].text);
+  const [mediaDataUrl, setMediaDataUrl] = useState<string | null>(null);
+  const [mediaName, setMediaName] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<TriageResult | null>(null);
+
+  function handleFile(file: File | undefined) {
+    if (!file) return;
+    setMediaName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") setMediaDataUrl(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function runTriage() {
+    setLoading(true);
+    setError(null);
+    try {
+      let mediaBase64: string | undefined;
+      let mediaMimeType: string | undefined;
+      if (mediaDataUrl) {
+        const [meta, b64] = mediaDataUrl.split(",");
+        mediaBase64 = b64;
+        mediaMimeType = meta.match(/data:(.*?);/)?.[1];
+      }
+
+      const res = await fetch("/api/triage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, mediaBase64, mediaMimeType }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Triage failed");
+      setResult(json);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+        <h2 className="text-lg font-semibold text-white">
+          All 3 Question Primitives in One Pass (<code>noul</code> + <code>choice</code> +{" "}
+          <code>score</code>)
+        </h2>
+        <p className="mt-1 text-sm text-slate-400">
+          Combine text + optional image, PDF, or audio in a single{" "}
+          <code>client.decisions.create()</code> call and compose calibrated probabilities in code.
+        </p>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {TRIAGE_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setText(p.text)}
+              className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs text-slate-300 hover:border-emerald-500/60"
+            >
+              {p.title}
+            </button>
+          ))}
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700">
+            <Upload className="h-3.5 w-3.5" />
+            Attach Image / PDF / Audio
+            <input
+              type="file"
+              accept="image/*,application/pdf,audio/*"
+              onChange={(e) => handleFile(e.target.files?.[0])}
+              className="hidden"
+            />
+          </label>
+          {mediaName && (
+            <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-1 text-xs text-emerald-300">
+              <FileCheck2 className="h-3.5 w-3.5" />
+              {mediaName}
+              <button
+                type="button"
+                onClick={() => {
+                  setMediaDataUrl(null);
+                  setMediaName(null);
+                }}
+                className="ml-1 text-rose-300"
+              >
+                ×
+              </button>
+            </span>
+          )}
+        </div>
+
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={6}
+          className="mt-3 w-full rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-slate-100"
+        />
+
+        <div className="mt-3 flex justify-end">
+          <button
+            type="button"
+            disabled={loading || !text.trim()}
+            onClick={runTriage}
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-50"
+          >
+            <Play className="h-4 w-4" />
+            {loading ? "Evaluating..." : "Run Multimodal Triage"}
+          </button>
+        </div>
+
+        {error && (
+          <div className="mt-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+            {error}
+          </div>
+        )}
+      </div>
+
+      {result && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs">
+            <span>
+              Code-composed Final Decision:{" "}
+              <strong className="font-mono text-sm text-emerald-200">
+                {result.resolvedAction}
+              </strong>
+            </span>
+            <span className="font-mono text-slate-300">
+              {result.latencyMs}ms · in={result.usage.inputTokens} · out=
+              {result.usage.outputTokens} · ${result.usage.costUsd.toFixed(6)}
+            </span>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-3">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+              <div className="text-xs font-semibold uppercase text-emerald-300">
+                1. noul (Yes / No) — is_defect
+              </div>
+              <div className="mt-3 text-3xl font-bold text-white">
+                P(yes) = {(result.answers.is_defect?.noul ?? 0).toFixed(2)}
+              </div>
+              <div className="mt-1 text-xs text-slate-400">
+                Confidence: {(result.answers.is_defect?.confidence ?? 0).toFixed(2)}
+              </div>
+              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+                <div
+                  className="h-full bg-emerald-400"
+                  style={{ width: `${Math.round((result.answers.is_defect?.noul ?? 0) * 100)}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+              <div className="text-xs font-semibold uppercase text-cyan-300">
+                2. choice (Mutually Exclusive) — next_action
+              </div>
+              <div className="mt-2 text-sm font-semibold text-white">
+                Selected:{" "}
+                <code className="text-cyan-300">{result.answers.next_action?.choice}</code>{" "}
+                <span className="text-xs text-slate-400">
+                  (conf {(result.answers.next_action?.confidence ?? 0).toFixed(2)})
+                </span>
+              </div>
+              <div className="mt-3 space-y-2">
+                {Object.entries(result.answers.next_action?.probabilities ?? {}).map(
+                  ([k, p]) => (
+                    <div key={k} className="text-xs">
+                      <div className="flex justify-between font-mono">
+                        <span className="text-slate-300">{k}</span>
+                        <span className="text-cyan-300">{p.toFixed(2)}</span>
+                      </div>
+                      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                        <div
+                          className="h-full bg-cyan-400"
+                          style={{ width: `${Math.round(p * 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+              <div className="text-xs font-semibold uppercase text-amber-300">
+                3. score (Ordered Rubric) — churn_risk
+              </div>
+              <div className="mt-2 text-2xl font-bold text-white">
+                Expected Score: {(result.answers.churn_risk?.score ?? 0).toFixed(2)} / 3.00
+              </div>
+              <div className="mt-1 text-xs text-slate-400">
+                Confidence: {(result.answers.churn_risk?.confidence ?? 0).toFixed(2)}
+              </div>
+              <div className="mt-3 space-y-1.5 text-xs">
+                {Object.entries(result.answers.churn_risk?.probabilities ?? {}).map(
+                  ([idx, p]) => (
+                    <div key={idx} className="flex items-center justify-between gap-2">
+                      <span className="truncate text-slate-300">
+                        {idx}: {result.answers.churn_risk?.legend?.[idx] ?? ""}
+                      </span>
+                      <span className="font-mono text-amber-300">{p.toFixed(2)}</span>
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
