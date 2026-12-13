@@ -15,7 +15,7 @@ async function main() {
   const start = performance.now();
   const result = await ai.decisions.create({
     model: "gemini-decision-1",
-    input: SAMPLE_COMPLIANCE_DOCS[0].content,
+    input: SAMPLE_COMPLIANCE_DOCS[0].content.en,
     questions,
   });
   const ms = Math.round(performance.now() - start);

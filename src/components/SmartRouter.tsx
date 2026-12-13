@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GitBranch, Play, ShieldCheck, ShieldX } from "lucide-react";
-import { SMART_ROUTER_PRESETS } from "@/lib/presets";
+import { pickLocale, SMART_ROUTER_PRESETS } from "@/lib/presets";
 import { useLocale } from "@/lib/i18n";
 import { MarkdownView } from "@/components/MarkdownView";
 
@@ -28,12 +28,24 @@ interface RouterResult {
 }
 
 export function SmartRouter() {
-  const { t } = useLocale();
-  const [prompt, setPrompt] = useState(SMART_ROUTER_PRESETS[0].prompt);
+  const { locale, t } = useLocale();
+  const [selectedPreset, setSelectedPreset] = useState(SMART_ROUTER_PRESETS[0].id);
+  const [prompt, setPrompt] = useState(() => pickLocale(SMART_ROUTER_PRESETS[0].prompt, locale));
   const [executeRoutedModel, setExecuteRoutedModel] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RouterResult | null>(null);
+
+  useEffect(() => {
+    const active = SMART_ROUTER_PRESETS.find((p) => p.id === selectedPreset);
+    if (!active) return;
+    setPrompt((current) => {
+      const isPreset = SMART_ROUTER_PRESETS.some(
+        (p) => current === p.prompt.en || current === p.prompt.it
+      );
+      return isPreset ? pickLocale(active.prompt, locale) : current;
+    });
+  }, [locale, selectedPreset]);
 
   async function runRouter() {
     setLoading(true);
@@ -88,10 +100,17 @@ export function SmartRouter() {
             <button
               key={p.id}
               type="button"
-              onClick={() => setPrompt(p.prompt)}
-              className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs text-slate-300 hover:border-emerald-500/60"
+              onClick={() => {
+                setSelectedPreset(p.id);
+                setPrompt(pickLocale(p.prompt, locale));
+              }}
+              className={`rounded-lg border px-3 py-1.5 text-xs transition ${
+                selectedPreset === p.id
+                  ? "border-emerald-400 bg-emerald-400/15 text-emerald-200"
+                  : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-emerald-500/60"
+              }`}
             >
-              {p.title}
+              {pickLocale(p.title, locale)}
             </button>
           ))}
         </div>

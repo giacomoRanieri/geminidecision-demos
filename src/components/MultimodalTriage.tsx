@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FileCheck2, Play, Sparkles, Upload } from "lucide-react";
-import { TRIAGE_PRESETS } from "@/lib/presets";
+import { pickLocale, TRIAGE_PRESETS } from "@/lib/presets";
 import { useLocale } from "@/lib/i18n";
 
 interface TriageResult {
@@ -28,13 +28,25 @@ interface TriageResult {
 }
 
 export function MultimodalTriage() {
-  const { t } = useLocale();
-  const [text, setText] = useState(TRIAGE_PRESETS[0].text);
+  const { locale, t } = useLocale();
+  const [selectedPreset, setSelectedPreset] = useState(TRIAGE_PRESETS[0].id);
+  const [text, setText] = useState(() => pickLocale(TRIAGE_PRESETS[0].text, locale));
   const [mediaDataUrl, setMediaDataUrl] = useState<string | null>(null);
   const [mediaName, setMediaName] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TriageResult | null>(null);
+
+  useEffect(() => {
+    const active = TRIAGE_PRESETS.find((p) => p.id === selectedPreset);
+    if (!active) return;
+    setText((current) => {
+      const isPreset = TRIAGE_PRESETS.some(
+        (p) => current === p.text.en || current === p.text.it
+      );
+      return isPreset ? pickLocale(active.text, locale) : current;
+    });
+  }, [locale, selectedPreset]);
 
   function handleFile(file: File | undefined) {
     if (!file) return;
@@ -110,10 +122,17 @@ export function MultimodalTriage() {
             <button
               key={p.id}
               type="button"
-              onClick={() => setText(p.text)}
-              className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs text-slate-300 hover:border-emerald-500/60"
+              onClick={() => {
+                setSelectedPreset(p.id);
+                setText(pickLocale(p.text, locale));
+              }}
+              className={`rounded-lg border px-3 py-1.5 text-xs transition ${
+                selectedPreset === p.id
+                  ? "border-emerald-400 bg-emerald-400/15 text-emerald-200"
+                  : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-emerald-500/60"
+              }`}
             >
-              {p.title}
+              {pickLocale(p.title, locale)}
             </button>
           ))}
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700">

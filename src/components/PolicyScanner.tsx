@@ -1,21 +1,25 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download, Play, ShieldAlert, Sparkles, Upload } from "lucide-react";
-import { SAMPLE_COMPLIANCE_DOCS } from "@/lib/presets";
+import { pickLocale, SAMPLE_COMPLIANCE_DOCS } from "@/lib/presets";
 import { useLocale } from "@/lib/i18n";
 
 interface Finding {
   id: string;
   category: string;
   instructions: string;
+  instructionsIt: string;
   probability: number;
   confidence: number;
 }
 
 export function PolicyScanner() {
-  const { t } = useLocale();
-  const [content, setContent] = useState(SAMPLE_COMPLIANCE_DOCS[0].content);
+  const { locale, t } = useLocale();
+  const [selectedDoc, setSelectedDoc] = useState(SAMPLE_COMPLIANCE_DOCS[0].id);
+  const [content, setContent] = useState(() =>
+    pickLocale(SAMPLE_COMPLIANCE_DOCS[0].content, locale)
+  );
   const [pdfBase64, setPdfBase64] = useState<string | null>(null);
   const [pdfName, setPdfName] = useState<string | null>(null);
   const [autoFlagThreshold, setAutoFlagThreshold] = useState(0.8);
@@ -28,6 +32,17 @@ export function PolicyScanner() {
     usage: { inputTokens: number; outputTokens: number; costUsd: number };
     findings: Finding[];
   } | null>(null);
+
+  useEffect(() => {
+    const active = SAMPLE_COMPLIANCE_DOCS.find((d) => d.id === selectedDoc);
+    if (!active) return;
+    setContent((current) => {
+      const isPreset = SAMPLE_COMPLIANCE_DOCS.some(
+        (d) => current === d.content.en || current === d.content.it
+      );
+      return isPreset ? pickLocale(active.content, locale) : current;
+    });
+  }, [locale, selectedDoc]);
 
   function handlePdf(file: File | undefined) {
     if (!file) return;
@@ -112,10 +127,17 @@ export function PolicyScanner() {
             <button
               key={doc.id}
               type="button"
-              onClick={() => setContent(doc.content)}
-              className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs text-slate-300 hover:border-emerald-500/60"
+              onClick={() => {
+                setSelectedDoc(doc.id);
+                setContent(pickLocale(doc.content, locale));
+              }}
+              className={`rounded-lg border px-3 py-1.5 text-xs transition ${
+                selectedDoc === doc.id
+                  ? "border-emerald-400 bg-emerald-400/15 text-emerald-200"
+                  : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-emerald-500/60"
+              }`}
             >
-              {doc.title}
+              {pickLocale(doc.title, locale)}
             </button>
           ))}
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700">
@@ -265,7 +287,9 @@ export function PolicyScanner() {
                     <span>P={f.probability.toFixed(2)}</span>
                   </div>
                   <div className="mt-1 text-[10px] uppercase opacity-75">{f.category}</div>
-                  <p className="mt-1.5 text-[11px] leading-snug opacity-90">{f.instructions}</p>
+                  <p className="mt-1.5 text-[11px] leading-snug opacity-90">
+                    {locale === "it" ? f.instructionsIt : f.instructions}
+                  </p>
                 </div>
               );
             })}

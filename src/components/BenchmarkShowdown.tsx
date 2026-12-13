@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Gauge, Play, Zap } from "lucide-react";
-import { BENCHMARK_TICKETS } from "@/lib/presets";
+import { BENCHMARK_TICKETS, pickLocale } from "@/lib/presets";
 import { useLocale } from "@/lib/i18n";
 
 interface BenchmarkResponse {
@@ -32,14 +32,26 @@ interface BenchmarkResponse {
 }
 
 export function BenchmarkShowdown() {
-  const { t } = useLocale();
-  const [input, setInput] = useState(BENCHMARK_TICKETS[0].input);
+  const { locale, t } = useLocale();
+  const [selectedPreset, setSelectedPreset] = useState(BENCHMARK_TICKETS[0].id);
+  const [input, setInput] = useState(() => pickLocale(BENCHMARK_TICKETS[0].input, locale));
   const [generativeModel, setGenerativeModel] = useState<
     "gemini-4-hydrogen" | "gemini-3.5-flash-lite"
   >("gemini-4-hydrogen");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<BenchmarkResponse | null>(null);
+
+  useEffect(() => {
+    const active = BENCHMARK_TICKETS.find((item) => item.id === selectedPreset);
+    if (!active) return;
+    setInput((current) => {
+      const isPreset = BENCHMARK_TICKETS.some(
+        (item) => current === item.input.en || current === item.input.it
+      );
+      return isPreset ? pickLocale(active.input, locale) : current;
+    });
+  }, [locale, selectedPreset]);
 
   async function runBenchmark() {
     setLoading(true);
@@ -103,10 +115,17 @@ export function BenchmarkShowdown() {
             <button
               key={ticket.id}
               type="button"
-              onClick={() => setInput(ticket.input)}
-              className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs text-slate-300 hover:border-emerald-500/60"
+              onClick={() => {
+                setSelectedPreset(ticket.id);
+                setInput(pickLocale(ticket.input, locale));
+              }}
+              className={`rounded-lg border px-3 py-1.5 text-xs transition ${
+                selectedPreset === ticket.id
+                  ? "border-emerald-400 bg-emerald-400/15 text-emerald-200"
+                  : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-emerald-500/60"
+              }`}
             >
-              {ticket.title}
+              {pickLocale(ticket.title, locale)}
             </button>
           ))}
         </div>
