@@ -7,17 +7,19 @@ import { BenchmarkShowdown } from "@/components/BenchmarkShowdown";
 import { MultimodalTriage } from "@/components/MultimodalTriage";
 import { PolicyScanner } from "@/components/PolicyScanner";
 import { SmartRouter } from "@/components/SmartRouter";
+import { LanguageToggle, LocaleProvider, useLocale } from "@/lib/i18n";
 
 const TABS = [
-  { id: "benchmark", label: "Speed & Cost Showdown", icon: Gauge },
-  { id: "triage", label: "Multimodal Triage", icon: Layers },
-  { id: "policy", label: "40-Rule Policy Scanner", icon: ShieldCheck },
-  { id: "router", label: "Smart Gemini 4 Router", icon: GitBranch },
+  { id: "benchmark", en: "Speed & Cost Showdown", it: "Sfida Velocità & Costo", icon: Gauge },
+  { id: "triage", en: "Multimodal Triage", it: "Triage Multimodale", icon: Layers },
+  { id: "policy", en: "40-Rule Policy Scanner", it: "Scanner 40 Regole", icon: ShieldCheck },
+  { id: "router", en: "Smart Gemini 4 Router", it: "Router Gemini 4", icon: GitBranch },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
 
-export default function HomePage() {
+function ShowcaseContent() {
+  const { t } = useLocale();
   const [activeTab, setActiveTab] = useState<TabId>("benchmark");
 
   return (
@@ -29,14 +31,19 @@ export default function HomePage() {
               gemini-decision-1 · v1beta Decisions API · 0 Output Tokens
             </div>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-white">
-              Gemini Decisions API Showcase
+              {t("Gemini Decisions API Showcase", "Showcase Gemini Decisions API")}
             </h1>
             <p className="mt-1 text-sm text-slate-400">
-              Calibrated probabilities (<code>noul</code>, <code>choice</code>, <code>score</code>)
-              over shared multimodal inputs with zero output token generation.
+              {t(
+                "Calibrated probabilities (noul, choice, score) over shared multimodal inputs with zero output token generation.",
+                "Probabilità calibrate (noul, choice, score) su input multimodali condivisi con zero generazione di token in output."
+              )}
             </p>
           </div>
-          <ApiKeyBanner />
+          <div className="flex flex-wrap items-center gap-3">
+            <LanguageToggle />
+            <ApiKeyBanner />
+          </div>
         </div>
 
         <nav className="flex flex-wrap gap-2">
@@ -55,7 +62,7 @@ export default function HomePage() {
                 }`}
               >
                 <Icon className="h-4 w-4" />
-                {tab.label}
+                {t(tab.en, tab.it)}
               </button>
             );
           })}
@@ -69,5 +76,13 @@ export default function HomePage() {
         {activeTab === "router" && <SmartRouter />}
       </section>
     </main>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <LocaleProvider>
+      <ShowcaseContent />
+    </LocaleProvider>
   );
 }

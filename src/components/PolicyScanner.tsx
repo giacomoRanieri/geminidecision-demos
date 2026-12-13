@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Play, ShieldAlert, Upload } from "lucide-react";
 import { SAMPLE_COMPLIANCE_DOCS } from "@/lib/presets";
+import { useLocale } from "@/lib/i18n";
 
 interface Finding {
   id: string;
@@ -13,6 +14,7 @@ interface Finding {
 }
 
 export function PolicyScanner() {
+  const { t } = useLocale();
   const [content, setContent] = useState(SAMPLE_COMPLIANCE_DOCS[0].content);
   const [pdfBase64, setPdfBase64] = useState<string | null>(null);
   const [pdfName, setPdfName] = useState<string | null>(null);
@@ -52,7 +54,7 @@ export function PolicyScanner() {
         }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Scan failed");
+      if (!res.ok) throw new Error(json.error || t("Scan failed", "Scansione fallita"));
       setScanResult(json);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -75,12 +77,16 @@ export function PolicyScanner() {
     <div className="space-y-6">
       <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
         <h2 className="text-lg font-semibold text-white">
-          1-to-Many Batch Policy Scanner (40 Rules in 1 Call)
+          {t(
+            "1-to-Many Batch Policy Scanner (40 Rules in 1 Call)",
+            "Scanner Batch 1-a-Molti (40 Regole in 1 Chiamata)"
+          )}
         </h2>
         <p className="mt-1 text-sm text-slate-400">
-          Bills shared document tokens once and evaluates 40 Security, GDPR, Legal, and Reliability
-          rules in parallel with 0 output tokens. Tune confidence thresholds below for automated
-          human-in-the-loop escalation.
+          {t(
+            "Bills shared document tokens once and evaluates 40 Security, GDPR, Legal, and Reliability rules in parallel with 0 output tokens. Tune confidence thresholds below for automated human-in-the-loop escalation.",
+            "Fattura i token del documento condiviso una sola volta e valuta 40 regole di Security, GDPR, Legal e Reliability in parallelo con 0 output token. Regola le soglie sotto per lo smistamento automatico."
+          )}
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -96,7 +102,7 @@ export function PolicyScanner() {
           ))}
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700">
             <Upload className="h-3.5 w-3.5" />
-            Attach PDF
+            {t("Attach PDF", "Allega PDF")}
             <input
               type="file"
               accept="application/pdf"
@@ -106,7 +112,7 @@ export function PolicyScanner() {
           </label>
           {pdfName && (
             <span className="text-xs text-emerald-300">
-              Attached: {pdfName}{" "}
+              {t("Attached:", "Allegato:")} {pdfName}{" "}
               <button
                 type="button"
                 onClick={() => {
@@ -136,7 +142,9 @@ export function PolicyScanner() {
             className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-50"
           >
             <Play className="h-4 w-4" />
-            {loading ? "Scanning 40 rules in 1 pass..." : "Scan 40 Policy Rules"}
+            {loading
+              ? t("Scanning 40 rules in 1 pass...", "Scansione 40 regole in 1 pass...")
+              : t("Scan 40 Policy Rules", "Analizza 40 Regole")}
           </button>
         </div>
 
@@ -151,29 +159,38 @@ export function PolicyScanner() {
         <div className="space-y-4">
           <div className="grid gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="text-xs">
-              <div className="text-slate-400">Single-Call Latency</div>
+              <div className="text-slate-400">
+                {t("Single-Call Latency", "Latenza Chiamata Singola")}
+              </div>
               <div className="mt-1 text-xl font-bold text-white">{scanResult.latencyMs} ms</div>
               <div className="font-mono text-[11px] text-slate-400">
                 {scanResult.usage.inputTokens} in · 0 out · ${scanResult.usage.costUsd.toFixed(6)}
               </div>
             </div>
             <div className="text-xs">
-              <div className="text-rose-300">Auto-Flagged (≥ {autoFlagThreshold.toFixed(2)})</div>
+              <div className="text-rose-300">
+                {t("Auto-Flagged", "Segnalate Auto")} (≥ {autoFlagThreshold.toFixed(2)})
+              </div>
               <div className="mt-1 text-xl font-bold text-rose-300">{buckets.flagged.length}</div>
             </div>
             <div className="text-xs">
-              <div className="text-amber-300">Human Review Band</div>
+              <div className="text-amber-300">
+                {t("Human Review Band", "Fascia Revisione Umana")}
+              </div>
               <div className="mt-1 text-xl font-bold text-amber-300">{buckets.review.length}</div>
             </div>
             <div className="text-xs">
-              <div className="text-emerald-300">Auto-Cleared (≤ {autoClearThreshold.toFixed(2)})</div>
+              <div className="text-emerald-300">
+                {t("Auto-Cleared", "Approvate Auto")} (≤ {autoClearThreshold.toFixed(2)})
+              </div>
               <div className="mt-1 text-xl font-bold text-emerald-300">{buckets.cleared.length}</div>
             </div>
           </div>
 
           <div className="grid gap-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:grid-cols-2">
             <label className="text-xs text-slate-300">
-              Auto-Clear Threshold (≤ {autoClearThreshold.toFixed(2)})
+              {t("Auto-Clear Threshold", "Soglia Approvazione Auto")} (≤{" "}
+              {autoClearThreshold.toFixed(2)})
               <input
                 type="range"
                 min={0.05}
@@ -185,7 +202,8 @@ export function PolicyScanner() {
               />
             </label>
             <label className="text-xs text-slate-300">
-              Auto-Flag Threshold (≥ {autoFlagThreshold.toFixed(2)})
+              {t("Auto-Flag Threshold", "Soglia Segnalazione Auto")} (≥{" "}
+              {autoFlagThreshold.toFixed(2)})
               <input
                 type="range"
                 min={0.55}
@@ -223,7 +241,7 @@ export function PolicyScanner() {
             <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
               <span className="inline-flex items-center gap-1.5 font-semibold">
                 <ShieldAlert className="h-4 w-4" />
-                Top Flagged Findings:
+                {t("Top Flagged Findings:", "Principali Rischi Segnalati:")}
               </span>{" "}
               {buckets.flagged.map((f) => f.id).join(", ")}
             </div>

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { GitBranch, Play, ShieldCheck, ShieldX } from "lucide-react";
 import { SMART_ROUTER_PRESETS } from "@/lib/presets";
+import { useLocale } from "@/lib/i18n";
+import { MarkdownView } from "@/components/MarkdownView";
 
 interface RouterResult {
   routingLatencyMs: number;
@@ -26,6 +28,7 @@ interface RouterResult {
 }
 
 export function SmartRouter() {
+  const { t } = useLocale();
   const [prompt, setPrompt] = useState(SMART_ROUTER_PRESETS[0].prompt);
   const [executeRoutedModel, setExecuteRoutedModel] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -42,7 +45,7 @@ export function SmartRouter() {
         body: JSON.stringify({ prompt, executeRoutedModel }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Router failed");
+      if (!res.ok) throw new Error(json.error || t("Router failed", "Routing fallito"));
       setResult(json);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -57,13 +60,17 @@ export function SmartRouter() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-white">
-              Smart Gemini 4 Model Router &amp; Safety Guardrail
+              {t(
+                "Smart Gemini 4 Model Router & Safety Guardrail",
+                "Router Intelligente Gemini 4 & Guardrail di Sicurezza"
+              )}
             </h2>
             <p className="mt-1 text-sm text-slate-400">
-              <code>gemini-decision-1</code> screens safety (<code>noul</code>), scores complexity (
-              <code>score</code>), and picks <code>gemini-4-hydrogen</code>,{" "}
-              <code>gemini-4-neon</code>, or <code>gemini-4-carbon</code> (<code>choice</code>) in
-              one sub-second pass before invoking the LLM.
+              <code>gemini-decision-1</code>{" "}
+              {t(
+                "screens safety (noul), scores complexity (score), and picks gemini-4-hydrogen, gemini-4-neon, or gemini-4-carbon (choice) in one sub-second pass before invoking the LLM.",
+                "verifica la sicurezza (noul), misura la complessità (score) e sceglie tra gemini-4-hydrogen, gemini-4-neon o gemini-4-carbon (choice) in meno di un secondo prima di invocare l'LLM."
+              )}
             </p>
           </div>
           <label className="inline-flex items-center gap-2 text-xs text-slate-300">
@@ -72,7 +79,7 @@ export function SmartRouter() {
               checked={executeRoutedModel}
               onChange={(e) => setExecuteRoutedModel(e.target.checked)}
             />
-            Execute prompt on routed Gemini 4 model
+            {t("Execute prompt on routed Gemini 4 model", "Esegui il prompt sul modello Gemini 4 scelto")}
           </label>
         </div>
 
@@ -104,7 +111,9 @@ export function SmartRouter() {
             className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-50"
           >
             <Play className="h-4 w-4" />
-            {loading ? "Routing & Executing..." : "Route Request"}
+            {loading
+              ? t("Routing & Executing...", "Routing & Esecuzione...")
+              : t("Route Request", "Instrada Richiesta")}
           </button>
         </div>
 
@@ -125,14 +134,16 @@ export function SmartRouter() {
                 ) : (
                   <ShieldX className="h-4 w-4 text-rose-400" />
                 )}
-                Safety Guardrail (noul)
+                {t("Safety Guardrail (noul)", "Guardrail Sicurezza (noul)")}
               </div>
               <div
                 className={`mt-2 text-2xl font-bold ${
                   result.isSafe ? "text-emerald-300" : "text-rose-300"
                 }`}
               >
-                {result.isSafe ? "ALLOWED" : "BLOCKED"}
+                {result.isSafe
+                  ? t("ALLOWED", "CONSENTITO")
+                  : t("BLOCKED", "BLOCCATO")}
               </div>
               <div className="mt-1 text-xs text-slate-400">
                 P(safe) = {result.safeProbability.toFixed(2)} · {result.routingLatencyMs} ms
@@ -142,19 +153,20 @@ export function SmartRouter() {
             <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase text-slate-400">
                 <GitBranch className="h-4 w-4 text-cyan-400" />
-                Routed Tier (choice + score)
+                {t("Routed Tier (choice + score)", "Tier Scelto (choice + score)")}
               </div>
               <div className="mt-2 font-mono text-lg font-bold text-cyan-300">
-                {result.isSafe ? result.selectedModel : "None (Blocked)"}
+                {result.isSafe ? result.selectedModel : t("None (Blocked)", "Nessuno (Bloccato)")}
               </div>
               <div className="mt-1 text-xs text-slate-400">
-                Complexity score: {result.complexityScore.toFixed(2)} / 3.00
+                {t("Complexity score:", "Punteggio complessità:")}{" "}
+                {result.complexityScore.toFixed(2)} / 3.00
               </div>
             </div>
 
             <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
               <div className="text-xs font-semibold uppercase text-slate-400">
-                Candidate Probabilities
+                {t("Candidate Probabilities", "Probabilità Candidate")}
               </div>
               <div className="mt-2 space-y-1.5 text-xs font-mono">
                 {Object.entries(result.modelProbabilities).map(([model, p]) => (
@@ -171,28 +183,33 @@ export function SmartRouter() {
             <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
               {result.execution.blockedByGuardrail ? (
                 <p className="text-xs text-rose-300">
-                  Request stopped by <code>gemini-decision-1</code> guardrail before calling any
-                  Gemini 4 generative model (0 generative output tokens spent).
+                  {t(
+                    "Request stopped by gemini-decision-1 guardrail before calling any Gemini 4 generative model (0 generative output tokens spent).",
+                    "Richiesta fermata dal guardrail gemini-decision-1 prima di chiamare qualunque modello generativo Gemini 4 (0 output token spesi)."
+                  )}
                 </p>
               ) : result.execution.error ? (
                 <p className="text-xs text-rose-300">
-                  Routed to <code>{result.execution.model}</code>, error: {result.execution.error}
+                  {t("Routed to", "Instradata su")} <code>{result.execution.model}</code>,{" "}
+                  {t("error:", "errore:")} {result.execution.error}
                 </p>
               ) : (
                 <>
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
                     <span>
-                      Executed on <strong className="text-cyan-300">{result.execution.model}</strong>{" "}
-                      in {(result.execution.latencyMs / 1000).toFixed(2)}s
+                      {t("Executed on", "Eseguito su")}{" "}
+                      <strong className="text-cyan-300">{result.execution.model}</strong>{" "}
+                      {t("in", "in")} {(result.execution.latencyMs / 1000).toFixed(2)}s
                     </span>
                     <span className="font-mono text-emerald-300">
-                      Cost: ${result.execution.actualCostUsd.toFixed(5)} vs Always-Carbon: $
+                      {t("Cost:", "Costo:")} ${result.execution.actualCostUsd.toFixed(5)} vs{" "}
+                      {t("Always-Carbon:", "Sempre-Carbon:")} $
                       {result.execution.alwaysCarbonCostUsd.toFixed(5)}
                     </span>
                   </div>
-                  <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs text-slate-200">
-                    {result.execution.outputText}
-                  </pre>
+                  <div className="max-h-96 overflow-auto">
+                    <MarkdownView content={result.execution.outputText} />
+                  </div>
                 </>
               )}
             </div>
